@@ -8,6 +8,7 @@ import {
   runProviders
 } from './commands.js';
 import { RoutingStrategyName } from '../types.js';
+import { startServer } from './serve.js';
 
 function parseArgs(argv: string[]): { cmd: string; flags: Record<string, string | boolean> } {
   const [cmd = 'help', ...rest] = argv;
@@ -53,6 +54,7 @@ Commands:
   explain    Simulate and explain model selection (--models, --strategy, --vision, --tools, --max-cost, --json)
   benchmark  Evaluate dataset across models (--dataset, --models, --output, --recommend-policy, --json)
   migrate    Scan codebase for direct provider SDK calls (read-only, --json)
+  serve      Start a local OpenAI/Anthropic-compatible gateway (--port, --host, --models, --redact)
 `);
 }
 
@@ -116,6 +118,14 @@ async function main(): Promise<void> {
       );
     case 'migrate':
       process.exit(runMigrate({ json }));
+    case 'serve':
+      startServer({
+        port: typeof flags.port === 'string' ? Number(flags.port) : undefined,
+        host: typeof flags.host === 'string' ? flags.host : undefined,
+        models: typeof flags.models === 'string' ? flags.models.split(',').map(s => s.trim()).filter(Boolean) : undefined,
+        redact: Boolean(flags.redact)
+      });
+      return;
     default:
       console.error(`Unknown command: ${cmd}`);
       printHelp();

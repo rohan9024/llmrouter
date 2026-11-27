@@ -7,6 +7,8 @@ describe('Router Reliability Engine', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    process.env.OPENAI_API_KEY = 'test-openai-key';
+    process.env.ANTHROPIC_API_KEY = 'test-anthropic-key';
   });
 
   afterEach(() => {

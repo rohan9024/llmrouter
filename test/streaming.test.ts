@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Router } from '../src/router.js';
 import { RouterError } from '../src/core/errors.js';
 
@@ -14,6 +14,11 @@ function streamFromChunks(chunks: string[]): ReadableStream<Uint8Array> {
 
 describe('Streaming Normalization & Safety', () => {
   const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.OPENAI_API_KEY = 'test-openai-key';
+    process.env.ANTHROPIC_API_KEY = 'test-anthropic-key';
+  });
 
   afterEach(() => {
     global.fetch = originalFetch;

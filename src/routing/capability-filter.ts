@@ -75,6 +75,17 @@ export function filterEligibleModels(params: {
     }
 
     const estCost = estimateModelCostUsd(model, request.estimatedInputTokens, request.expectedOutputTokens);
+    if (
+      (maxEstimatedCostUsd !== undefined || sessionRemainingBudgetUsd !== undefined) &&
+      model.pricing === undefined
+    ) {
+      rejected.push({
+        model: model.id,
+        code: 'UNKNOWN_PRICING',
+        reason: 'Budgeted routing requires model pricing; add pricing metadata or disable fail-closed budgeting'
+      });
+      continue;
+    }
     if (maxEstimatedCostUsd !== undefined && estCost !== undefined && estCost > maxEstimatedCostUsd) {
       rejected.push({
         model: model.id,

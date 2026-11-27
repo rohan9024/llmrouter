@@ -1,9 +1,14 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Router } from '../src/router.js';
 import { redactSecrets } from '../src/observability/redact.js';
 
 describe('Capability Filtering, Explain, Cost Budget & Security Redaction', () => {
   const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.OPENAI_API_KEY = 'test-openai-key';
+    process.env.ANTHROPIC_API_KEY = 'test-anthropic-key';
+  });
 
   afterEach(() => {
     global.fetch = originalFetch;

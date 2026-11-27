@@ -1,13 +1,18 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { BenchmarkRunner } from '../src/benchmark/runner.js';
 import { runInit } from '../src/cli/init.js';
 import { runDoctor } from '../src/cli/doctor.js';
 
 describe('BenchmarkRunner & CLI Diagnostics', () => {
   const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.OPENAI_API_KEY = 'test-openai-key';
+    process.env.GROQ_API_KEY = 'test-groq-key';
+  });
 
   afterEach(() => {
     global.fetch = originalFetch;

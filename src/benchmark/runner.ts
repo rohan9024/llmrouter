@@ -100,9 +100,7 @@ export class BenchmarkRunner {
           latencies.push(res._routerMeta.totalLatencyMs);
           totalCost += res._routerMeta.reportedUsageCostUsd ?? res._routerMeta.estimatedCostUsd ?? 0;
 
-          if (!item.validators || item.validators.length === 0) {
-            passedQuality += 1;
-          } else {
+          if (item.validators && item.validators.length > 0) {
             let allPassed = true;
             for (const v of item.validators) {
               if (!(await runValidator(v, res))) {
@@ -141,7 +139,7 @@ export class BenchmarkRunner {
 
 export function recommendPolicyFromSummaries(summaries: ModelBenchmarkSummary[], minQualityRate: number = 0.8): RecommendedPolicy {
   const qualifying = summaries.filter(s => s.qualityPassRate >= minQualityRate && s.infraSuccessRate > 0);
-  const pool = qualifying.length > 0 ? qualifying : [...summaries];
+  const pool = qualifying;
   const ranked = [...pool].sort((a, b) => {
     if (b.qualityPassRate !== a.qualityPassRate) return b.qualityPassRate - a.qualityPassRate;
     const costDiff = a.averageCostPerRequestUsd - b.averageCostPerRequestUsd;
@@ -155,7 +153,9 @@ export function recommendPolicyFromSummaries(summaries: ModelBenchmarkSummary[],
     baselineModel: summaries[0]?.model ?? '',
     rationale: [
       `Evaluated ${summaries.length} model(s) with minimum quality threshold ${(minQualityRate * 100).toFixed(0)}%`,
-      `Primary recommendation "${ranked[0]?.model ?? 'none'}" achieved ${(ranked[0]?.qualityPassRate ?? 0) * 100}% quality pass rate at avg ${ranked[0]?.averageLatencyMs ?? 0}ms`
+      ranked.length > 0
+        ? `Primary recommendation "${ranked[0].model}" achieved ${ranked[0].qualityPassRate * 100}% quality pass rate at avg ${ranked[0].averageLatencyMs}ms`
+        : 'No model met the minimum quality and infrastructure thresholds; no fallback recommendation was generated.'
     ]
   };
 }

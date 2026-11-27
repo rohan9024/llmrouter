@@ -144,8 +144,10 @@ export class Router {
     return undefined;
   }
 
-  private hasCredential(_model: ModelDefinition): boolean {
-    return true;
+  private hasCredential(model: ModelDefinition): boolean {
+    const provider = model.provider.toLowerCase();
+    if (provider === 'ollama' || provider === 'vllm' || provider === 'lmstudio' || provider === 'local') return true;
+    return this.resolveKey(model) !== undefined;
   }
 
   public chat = {

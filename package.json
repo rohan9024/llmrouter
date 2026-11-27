@@ -1,7 +1,7 @@
 {
   "name": "@rohan9024/llmrouter",
-  "version": "2.0.1",
-  "description": "Zero-dependency, in-process TypeScript LLM router with intelligent multi-provider failover, retries, circuit breakers, cost-aware routing, and agent-first CLI.",
+  "version": "2.1.0",
+  "description": "Zero-dependency, in-process TypeScript LLM router with explainable model selection, multi-provider failover, streaming reliability, and cost-aware routing.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -89,6 +89,9 @@
     "provider-failover",
     "llm-fallback",
     "circuit-breaker",
+    "ai-sdk-fallback",
+    "in-process-llm-gateway",
+    "model-routing",
     "ai-agents",
     "cost-optimization"
   ],
