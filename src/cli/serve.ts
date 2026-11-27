@@ -123,7 +123,9 @@ export function startServer(options: { port?: number; host?: string; redact?: bo
       const anthropic = req.url === '/v1/messages';
       const body = await readBody(req, Boolean(options.redact));
       const params = anthropic ? asAnthropicRequest(body) : asChatRequest(body);
-      const selected = typeof body.model === 'string' && body.model && body.model !== 'auto' ? [body.model] : undefined;
+      const selected = typeof body.model === 'string' && body.model && body.model !== 'auto'
+        ? [body.model.includes('/') ? body.model : `${anthropic ? 'anthropic' : 'openai'}/${body.model}`]
+        : undefined;
       const result = await router.chat.completions.create(params, { models: selected });
       if (body.stream) {
         if (anthropic) await writeAnthropicStream(res, result as AsyncGenerator<any, void, unknown>);
